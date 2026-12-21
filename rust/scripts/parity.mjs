@@ -86,7 +86,7 @@ async function resetThemes() {
     `INSERT INTO theme_plugins (id, name, author, version, sdk_version, code, base_config, price, installs, hidden, created_at, updated_at)
      VALUES ('community:a:one', 'One', 'a', '1.2.3', '1.0.0', 'code 1', '{"canvas":{"bg":"#fff"},"n":1.5}', 0, 3, false, '2026-01-02T03:04:05.678Z', '2026-01-02T03:04:05.678Z'),
             ('community:b:two', 'Dos ñ', 'b', '2.0.0', '2.0.0', 'code 2', '[]', 100, 0, false, '2026-11-30T23:59:59Z', '2026-12-01T00:00:00Z'),
-            ('community:c:hidden', 'Hidden', 'c', '1.0.0', '1.0.0', 'code 3', '{}', 0, 0, true, NOW(), NOW())`,
+            ('community:c:hidden', 'Hidden', 'c', '1.0.0', '1.0.0', 'code 3', '{}', 0, 0, true, '2026-05-06T07:08:09Z', '2026-05-06T07:08:09Z')`,
   )
 }
 
