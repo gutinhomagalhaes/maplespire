@@ -68,11 +68,10 @@ Line counts are production TypeScript, without tests (December 2026).
 
 ## Open questions
 
-- **Automerge.** The server runs an alpha of `automerge-repo` with seven local
-  patches. [`samod`](https://docs.rs/crate/samod) is the Rust counterpart and is
-  tested against the JavaScript version. Whether it can take over the stored
-  documents and the behaviour the patches add must be proven on a copy of real
-  data before step 5 starts.
+- **Automerge.** [`samod`](https://docs.rs/crate/samod), the Rust counterpart of
+  `automerge-repo`, passed a first trial (see "Sync trial"). Still to prove
+  before step 5 starts: the application's own rules around it, and a copy of
+  real data.
 - **ELK and three.js.** Neither has a Rust equivalent with the same features.
   Each can be called from Rust as JavaScript, or replaced at the cost of
   different layouts or visuals.
@@ -97,6 +96,45 @@ Memory after the runs: Node 387 MB, Rust 14 MB. Node also holds the sync server
 and the documents, so the two numbers do not compare like for like. Themes are
 rarely requested: this shows what a ported route gains, not how much faster the
 application feels. That needs steps 4 and 5.
+
+## Sync trial
+
+A throwaway hub (samod 0.16.0 on the `automerge_storage` table) was run against
+JavaScript clients on the application's `automerge-repo` version. It is not part
+of this repository's code.
+
+What held:
+
+- Stored documents opened with the same heads and content: 4 written by the
+  application, the rest generated for the trial.
+- Two clients editing at once converged, and presence messages were relayed.
+- Edits made while the server was killed merged on reconnect.
+- Read-only and denied peers were held to their access.
+- Node reopened and edited what Rust had stored, and Rust read that back, so a
+  step can be undone without converting data.
+- With the table unavailable, editing went on and nothing was lost once it
+  returned. This depends on the storage code: samod cannot be told that a write
+  failed and deletes the parts a snapshot replaces, so `put` must retry until
+  the write lands.
+
+Range of three runs each, against a minimal Node hub with the same patched
+library, table and policy, on 4 cores shared with the clients:
+
+| | Node | Rust |
+| --- | --- | --- |
+| Server CPU, 300 documents of 6 KB | 3.5 to 3.9 s | 2.0 to 2.2 s |
+| Server CPU, one document of 672 KB | 1.3 to 1.35 s | 0.7 to 0.8 s |
+| Peak memory | 291 to 296 MB | 115 to 120 MB |
+| Edit reaching 10 readers, median | 6.4 to 8.2 ms | 7.4 to 10.4 ms |
+| Server CPU, 300 edits to 10 readers | 2.4 to 2.6 s | 2.3 to 2.6 s |
+
+Opening documents costs the server about 40% less CPU. Live edits are not
+faster, and the time a client waits to open a document changed little, because
+most of it is spent in the client.
+
+Not covered: sign-in and workspace checks on the socket, write fencing between
+servers, the durability acknowledgement, the read model, and the application's
+own client adapter.
 
 ## Running it
 
