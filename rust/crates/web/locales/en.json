@@ -1,0 +1,17 @@
+{
+  "gallery": {
+    "heading": "Community themes",
+    "intro": "Themes published by the community. Install them from the theme shop in the editor.",
+    "backToEditor": "Back to the editor",
+    "version": "v{{version}}",
+    "installs": "Installs: {{count}}",
+    "price": "{{price}} V-Bux",
+    "free": "Free",
+    "empty": "No themes published yet.",
+    "offline": "The gallery is unavailable.",
+    "retry": "Try again",
+    "signInNeeded": "Sign in to see the gallery.",
+    "signIn": "Sign in",
+    "reportFailed": "The report could not be sent. Try again."
+  }
+}

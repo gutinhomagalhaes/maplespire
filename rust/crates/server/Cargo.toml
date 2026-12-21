@@ -1,0 +1,27 @@
+[package]
+name = "maplespire-server"
+description = "MapleSpire API in Rust: serves the ported routes and proxies the rest to the Node server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum = "0.8.9"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+hyper = { version = "1.13.1", features = ["client", "http1"] }
+hyper-util = { version = "0.1.22", features = ["client-legacy", "http1", "tokio"] }
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
+maplespire-core.workspace = true
+percent-encoding = "2.3.2"
+serde.workspace = true
+serde_json.workspace = true
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-native-roots", "chrono"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "signal", "io-util", "time", "sync"] }
+tower-http = { version = "0.7.1", features = ["fs", "compression-gzip", "set-header"] }
+tracing = "0.1.45"
+tracing-subscriber = "0.3.24"
+url = "2.5.9"

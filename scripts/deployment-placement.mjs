@@ -24,14 +24,21 @@ export const MODE = 'SYNC_CELL_PLACEMENT_MODE'
 export const COMPOSE_RECIPES = Object.freeze([
   'compose.maplespire.yml',
   'compose.quickstart.yml',
+  'compose.rust.yml',
   'docker-compose.yml',
   'docker/performance-validation.compose.yml',
   'infra/compose/maplespire-bench.override.yml',
   'infra/compose/sync-cell-failover.yml',
 ])
 const BENCH = 'infra/compose/maplespire-bench.override.yml'
+/** Files that only make sense on top of another one, and that base. */
+const OVERLAY_BASES = new Map([
+  [BENCH, 'compose.maplespire.yml'],
+  ['compose.rust.yml', 'compose.quickstart.yml'],
+])
 const NON_DEPLOYMENT_YAML = new Set([
-  '.github/FUNDING.yml', '.github/workflows/ci.yml', '.github/workflows/dco.yml', '.github/workflows/sync-cells.yml',
+  '.github/FUNDING.yml', '.github/workflows/ci.yml', '.github/workflows/dco.yml', '.github/workflows/rust.yml',
+  '.github/workflows/sync-cells.yml',
   'infra/monitoring/alerts.test.yml', 'infra/monitoring/alerts.yml',
   'infra/monitoring/grafana/provisioning/dashboards/maplespire.yml',
   'infra/monitoring/grafana/provisioning/datasources/prometheus.yml', 'infra/monitoring/prometheus.yml',
@@ -134,7 +141,8 @@ export function composeGateEnvironment(source = process.env, overrides = {}) {
 export function resolveDeploymentCompose(file, overrides = {}, patch = null) {
   const relative = path.relative(ROOT, file).replaceAll('\\', '/')
   assert.ok(COMPOSE_RECIPES.includes(relative), `T-10h1: no Compose recipe for ${relative}`)
-  const files = relative === BENCH ? [path.join(ROOT, COMPOSE_RECIPES[0]), file] : [file]
+  const base = OVERLAY_BASES.get(relative)
+  const files = base ? [path.join(ROOT, base), file] : [file]
   const scratch = mkdtempSync(path.join(tmpdir(), 'maplespire-placement-config-'))
   const interpolationFile = path.join(scratch, 'empty.env')
   try {

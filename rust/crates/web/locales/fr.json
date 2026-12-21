@@ -1,0 +1,17 @@
+{
+  "gallery": {
+    "heading": "Thèmes de la communauté",
+    "intro": "Thèmes publiés par la communauté. Installez-les depuis la boutique de thèmes de l'éditeur.",
+    "backToEditor": "Retour à l'éditeur",
+    "version": "v{{version}}",
+    "installs": "Installations : {{count}}",
+    "price": "{{price}} V-Bux",
+    "free": "Gratuit",
+    "empty": "Aucun thème publié pour l'instant.",
+    "offline": "La galerie n'est pas disponible.",
+    "retry": "Réessayer",
+    "signInNeeded": "Connectez-vous pour voir la galerie.",
+    "signIn": "Se connecter",
+    "reportFailed": "Le signalement n'a pas pu être envoyé. Réessayez."
+  }
+}

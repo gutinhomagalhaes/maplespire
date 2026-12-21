@@ -155,6 +155,7 @@ See [docs/running-locally.md](docs/running-locally.md).
 | Documentation | [`docs/`](docs) |
 
 Architecture and every server setting: [docs/architecture-and-configuration.md](docs/architecture-and-configuration.md).
+The move to Rust, step by step: [docs/rust-migration.md](docs/rust-migration.md).
 
 ## Going further: production add-ons
 

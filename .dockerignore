@@ -32,6 +32,8 @@ server/node_modules
 .claude
 dist
 server/dist
+rust/target
+rust/dist
 data
 reports
 .probes

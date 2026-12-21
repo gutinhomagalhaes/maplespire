@@ -1,0 +1,36 @@
+# Puts the Rust server in front of the Node API of the quickstart stack.
+#
+#   docker compose -f compose.quickstart.yml -f compose.rust.yml up -d --build
+#   open http://localhost:8088/rust/
+#
+# To go back, run the quickstart without this file. Nothing is migrated in the
+# database. See docs/rust-migration.md.
+
+services:
+  rust:
+    build:
+      context: .
+      dockerfile: rust/Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      NODE_ENV: production
+      NODE_API_URL: http://api:3001
+      DATABASE_URL: postgres://maplespire:${MAPLESPIRE_POSTGRES_PASSWORD}@postgres:5432/maplespire
+      # These must equal the values of the `api` service, or a session that one
+      # server accepts is refused by the other.
+      AUTH: "on"
+      AUTH_SECRET: ${MAPLESPIRE_AUTH_SECRET:?Run node scripts/init-env.mjs first - see docs/getting-started.md}
+      AUTH_COOKIE_SECURE: ${MAPLESPIRE_AUTH_COOKIE_SECURE:-on}
+      APP_URL: ${MAPLESPIRE_APP_URL:-http://localhost:8088}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    environment:
+      BACKEND_HOST: rust
+      BACKEND_PORT: "3002"
+    depends_on:
+      rust:
+        condition: service_healthy

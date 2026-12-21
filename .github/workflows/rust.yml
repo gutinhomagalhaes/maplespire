@@ -1,0 +1,67 @@
+name: Rust
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust server and front end
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: maplespire
+          POSTGRES_PASSWORD: maplespire
+          POSTGRES_DB: maplespire_parity
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U maplespire -d maplespire_parity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      # rustup installs what rust/rust-toolchain.toml names.
+      - name: Format, lint and unit tests
+        working-directory: rust
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy -p maplespire-web --target wasm32-unknown-unknown --locked -- -D warnings
+          cargo test --workspace --locked
+
+      - name: Build the front end
+        run: |
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          rust/crates/web/build.sh
+
+      # The same requests to both servers, on one database.
+      - name: Compare with the Node server
+        env:
+          PARITY_DATABASE_URL: postgres://maplespire:maplespire@localhost:5432/maplespire_parity
+        run: |
+          npm --prefix server ci
+          npm --prefix server run build
+          (cd rust && cargo build --locked -p maplespire-server)
+          node rust/scripts/parity.mjs
